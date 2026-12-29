@@ -142,6 +142,7 @@
     mainTitle: $('#mainTitle'),
     mainSubtitle: $('#mainSubtitle'),
     titleGoatOrnament: $('#titleGoatOrnament'),
+    titleGoatText: $('#titleGoatText'),
     wishCredit: $('#wishCredit'),
     heroLamb: $('#heroLamb'),
     heroLambImg: $('#heroLamb > img'),
@@ -200,7 +201,38 @@
     btnWishLink: $('#btnWishLink'),
     wishError: $('#wishError'),
     wishLinkBox: $('#wishLinkBox'),
-    wishLinkInput: $('#wishLinkInput')
+    wishLinkInput: $('#wishLinkInput'),
+    btnMe: $('#btnMe'),
+    startButtonLabel: $('#startButtonLabel'),
+    welcomeBackdrop: $('#welcomeBackdrop'),
+    welcomeModal: $('#welcomeModal'),
+    welcomeName: $('#welcomeName'),
+    welcomeWish: $('#welcomeWish'),
+    welcomeColorBtns: $$('.welcome-color'),
+    btnWelcomeStart: $('#btnWelcomeStart'),
+    btnWelcomeSkip: $('#btnWelcomeSkip'),
+    welcomeError: $('#welcomeError'),
+    profileBackdrop: $('#profileBackdrop'),
+    profileModal: $('#profileModal'),
+    btnProfileClose: $('#btnProfileClose'),
+    profileName: $('#profileName'),
+    profileWish: $('#profileWish'),
+    profileColorBtns: $$('.profile-color'),
+    profileSkinBtns: $$('.profile-skin'),
+    profileEffectBtns: $$('.profile-effect'),
+    profileAutoText: $('#profileAutoText'),
+    profileError: $('#profileError'),
+    btnProfileSave: $('#btnProfileSave'),
+    btnProfileDownload: $('#btnProfileDownload'),
+    btnProfileClear: $('#btnProfileClear'),
+    idCard: $('#idCard'),
+    idCardName: $('#idCardName'),
+    idCardWish: $('#idCardWish'),
+    idCardColor: $('#idCardColor'),
+    idCardLuck: $('#idCardLuck'),
+    idCardFortune: $('#idCardFortune'),
+    idCardPets: $('#idCardPets'),
+    idCardSerial: $('#idCardSerial')
   };
 
   const blocks = $$('.collage-block').map((node) => ({
@@ -238,15 +270,31 @@
     personalWish: { to: '', text: '', palette: 'gold' },
     sharedWishActive: false,
     wishCredits: [],
-    wishLinkTimer: null
+    wishLinkTimer: null,
+    userName: '',
+    onboardingDone: false,
+    lambSkin: 'gold',
+    effects: 'standard',
+    autoText: true,
+    petCount: 0,
+    wishLaunches: 0,
+    welcomeOpen: false,
+    profileOpen: false,
+    profileWasPlaying: false,
+    clearConfirm: false,
+    clearConfirmTimer: null
   };
 
   let heroAnchor = null;
   let drawerReturnFocus = null;
   let fortuneReturnFocus = null;
   let wishReturnFocus = null;
+  let welcomeReturnFocus = null;
+  let profileReturnFocus = null;
   const FORTUNE_STORE_KEY = 'ny2027.goat.fortunes.v1';
   const WISH_STORE_KEY = 'ny2027.goat.wish.v1';
+  const PROFILE_STORE_KEY = 'ny2027.goat.profile.v1';
+  const COLOR_NAMES = { gold: '流金', pink: '胭脂粉', blue: '星夜蓝', white: '初雪白' };
 
   /* ------------------------------------------------------------------ */
   /* 音频：原创五声音阶氛围 & 烟花低频                                   */
@@ -642,8 +690,13 @@
         points: sampleTextPoints(text),
         life: opts.life || 3.25,
         radius: opts.radius || 190,
-        palette: opts.palette || 'gold'
+        palette: opts.palette || 'gold',
+        auto: !!opts.auto
       };
+    }
+
+    function effectDensity() {
+      return state.effects === 'light' ? 0.55 : state.effects === 'standard' ? 0.82 : 1;
     }
 
     function drawTextBurst(b, T) {
@@ -672,7 +725,8 @@
 
       ctx.lineCap = 'round';
       ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < b.points.length; i++) {
+      const pointLimit = Math.min(b.points.length, Math.ceil(b.points.length * effectDensity()));
+      for (let i = 0; i < pointLimit; i++) {
         const p = b.points[i];
         const e2 = Math.max(0, 1 - Math.exp(-5.4 * Math.max(0, age - 0.055)));
         const r0 = b.radius * (0.1 + 0.48 * p.scatter);
@@ -844,7 +898,8 @@
       for (let k = 0; k < 14; k++) {
         autoTextBursts.push(makeTextBurst(14.5 + k * 5.25, goatLines[k % goatLines.length], 0.5, 0.3, {
           life: 3.3,
-          radius: 190
+          radius: 190,
+          auto: true
         }));
       }
     }
@@ -976,7 +1031,8 @@
 
       ctx.lineCap = 'round';
       ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < b.particles.length; i++) {
+      const particleLimit = Math.min(b.particles.length, Math.ceil(b.particles.length * effectDensity()));
+      for (let i = 0; i < particleLimit; i++) {
         const p = b.particles[i];
         const a = age - p.delay;
         if (a <= 0 || a >= p.life) continue;
@@ -1042,6 +1098,7 @@
       for (let i = 0; i < list.length; i++) {
         const b = list[i];
         if (b.kind === 'text') {
+          if (b.auto && state.autoText === false) continue;
           if (T >= b.t && T <= b.t + b.life) drawTextBurst(b, T);
           continue;
         }
@@ -1527,6 +1584,8 @@
   /* ------------------------------------------------------------------ */
 
   function startAt(t, shouldPlay) {
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     const target = clamp(t == null ? 0 : t, 0, DURATION);
@@ -1578,6 +1637,8 @@
   }
 
   function seekTo(t, keepPlaying) {
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (!state.started) {
@@ -1601,6 +1662,8 @@
   }
 
   function replay() {
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (!state.started) {
@@ -1671,6 +1734,8 @@
 
   function openDrawer(opener) {
     if (state.drawerOpen) return;
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     drawerReturnFocus = opener || document.activeElement;
@@ -1778,6 +1843,8 @@
 
   function openFortuneModal() {
     if (state.fortuneOpen || !state.started) return;
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (state.drawerOpen) closeDrawer();
     if (document.activeElement && document.activeElement.blur) {
@@ -2032,6 +2099,8 @@
 
   function openWishModal() {
     if (state.wishOpen || !state.started) return;
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
     if (state.drawerOpen) closeDrawer();
     if (state.fortuneOpen) closeFortuneModal(false);
     wishReturnFocus = el.btnWish;
@@ -2200,7 +2269,9 @@
     const at = deferred ? 14.45 : state.time + 0.5;
     state.personalWish = { to: draft.to, text: draft.text, palette: draft.palette };
     state.sharedWishActive = false;
+    state.wishLaunches = Math.min(999, state.wishLaunches + 1);
     savePersonalWish();
+    saveProfile();
     Fireworks.scheduleFortuneText(draft.text, at, draft.palette);
     registerWishCredit(at, draft, '2027 · 专属心愿烟花');
     closeWishModal(true);
@@ -2239,6 +2310,653 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* 2027 羊年主理人：开场设定、档案与身份卡                             */
+  /* ------------------------------------------------------------------ */
+
+  function computeSerial(name, wish, palette) {
+    let h = 2166136261;
+    const input = (name || '') + '|' + (wish || '') + '|' + (palette || 'gold');
+    for (const ch of input) {
+      h ^= ch.codePointAt(0);
+      h = Math.imul(h, 16777619);
+    }
+    return 'DW-2027-' + String(1000 + ((h >>> 0) % 9000));
+  }
+
+  function getLuckScore() {
+    return Math.min(
+      999,
+      68 +
+        Math.min(8, state.collectedFortunes.size) * 9 +
+        Math.min(30, state.petCount) * 2 +
+        Math.min(20, state.wishLaunches) * 13
+    );
+  }
+
+  function loadProfile() {
+    try {
+      const raw = window.localStorage.getItem(PROFILE_STORE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (typeof data.name === 'string') state.userName = cleanShortText(data.name, 6);
+      if (['gold', 'rose', 'moon'].includes(data.lambSkin)) state.lambSkin = data.lambSkin;
+      if (['light', 'standard', 'rich'].includes(data.effects)) state.effects = data.effects;
+      if (typeof data.autoText === 'boolean') state.autoText = data.autoText;
+      state.onboardingDone = !!data.onboarded;
+      if (Number.isFinite(data.petCount)) state.petCount = Math.max(0, Math.min(999, Math.floor(data.petCount)));
+      if (Number.isFinite(data.wishLaunches)) {
+        state.wishLaunches = Math.max(0, Math.min(999, Math.floor(data.wishLaunches)));
+      }
+    } catch (err) {
+      /* file:// / 隐私模式不影响 */
+    }
+  }
+
+  function saveProfile() {
+    try {
+      window.localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify({
+        name: state.userName,
+        onboarded: state.onboardingDone,
+        lambSkin: state.lambSkin,
+        effects: state.effects,
+        autoText: state.autoText,
+        petCount: state.petCount,
+        wishLaunches: state.wishLaunches
+      }));
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function selectGroup(buttons, datasetKey, value) {
+    buttons.forEach((btn) => {
+      const on = btn.dataset[datasetKey] === value;
+      btn.classList.toggle('is-selected', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function applyProfileSettings() {
+    body.dataset.lambSkin = state.lambSkin;
+    body.dataset.effects = state.effects;
+    body.dataset.autoText = state.autoText ? 'true' : 'false';
+    body.dataset.onboarded = state.onboardingDone ? 'true' : 'false';
+    if (el.startButtonLabel) {
+      el.startButtonLabel.textContent = state.userName
+        ? '开始' + state.userName + '的跨年'
+        : '开始跨年';
+    }
+    if (el.titleGoatText) {
+      el.titleGoatText.textContent = state.userName
+        ? '致 ' + state.userName + ' · 丁未羊年 · 三羊开泰'
+        : '丁未羊年 · 三羊开泰';
+    }
+  }
+
+  function getWelcomeDraft() {
+    const selected = el.welcomeColorBtns.find((btn) => btn.classList.contains('is-selected'));
+    return {
+      name: cleanShortText(el.welcomeName.value, 6) || '小羊',
+      wish: cleanShortText(el.welcomeWish.value, 8),
+      palette: selected ? selected.dataset.welcomeColor : 'gold'
+    };
+  }
+
+  function getProfileDraft() {
+    const paletteBtn = el.profileColorBtns.find((btn) => btn.classList.contains('is-selected'));
+    const skinBtn = el.profileSkinBtns.find((btn) => btn.classList.contains('is-selected'));
+    const effectBtn = el.profileEffectBtns.find((btn) => btn.classList.contains('is-selected'));
+    return {
+      name: cleanShortText(el.profileName.value, 6),
+      wish: cleanShortText(el.profileWish.value, 8),
+      palette: paletteBtn ? paletteBtn.dataset.profileColor : 'gold',
+      skin: skinBtn ? skinBtn.dataset.profileSkin : 'gold',
+      effects: effectBtn ? effectBtn.dataset.profileEffect : 'standard',
+      autoText: el.profileAutoText.checked
+    };
+  }
+
+  function updateIdentityCardPreview() {
+    const draft = getProfileDraft();
+    const displayName = draft.name || '小羊';
+    const displayWish = draft.wish || '三羊开泰';
+    el.idCard.dataset.cardPalette = draft.palette;
+    el.idCard.dataset.skin = draft.skin;
+    el.idCardName.textContent = displayName;
+    el.idCardWish.textContent = displayWish;
+    el.idCardName.style.fontSize = displayName.length > 5 ? '29px' : displayName.length > 3 ? '36px' : '45px';
+    const wishLen = Array.from(displayWish).length;
+    el.idCardWish.style.fontSize = wishLen >= 7 ? '22px' : wishLen >= 5 ? '28px' : '36px';
+    el.idCardColor.textContent = COLOR_NAMES[draft.palette] || COLOR_NAMES.gold;
+    el.idCardLuck.textContent = String(getLuckScore());
+    el.idCardFortune.textContent = state.collectedFortunes.size + ' / 8';
+    el.idCardPets.textContent = state.petCount + ' 次';
+    el.idCardSerial.textContent = 'NO. ' + computeSerial(displayName, displayWish, draft.palette);
+  }
+
+  function resetClearConfirm() {
+    state.clearConfirm = false;
+    if (state.clearConfirmTimer) {
+      clearTimeout(state.clearConfirmTimer);
+      state.clearConfirmTimer = null;
+    }
+    if (el.btnProfileClear) el.btnProfileClear.textContent = '清空本机档案';
+  }
+
+  function fillProfileForm() {
+    el.profileName.value = state.userName || '';
+    el.profileWish.value = state.personalWish.text || '';
+    selectGroup(el.profileColorBtns, 'profileColor', state.personalWish.palette || 'gold');
+    selectGroup(el.profileSkinBtns, 'profileSkin', state.lambSkin || 'gold');
+    selectGroup(el.profileEffectBtns, 'profileEffect', state.effects || 'standard');
+    el.profileAutoText.checked = state.autoText !== false;
+    el.profileError.textContent = '';
+    resetClearConfirm();
+    updateIdentityCardPreview();
+  }
+
+  function trapModalTab(ev, container) {
+    if (ev.key !== 'Tab') return;
+    const focusables = $$('button:not([disabled]), input:not([disabled]), [href]', container).filter(
+      (node) => node.offsetParent !== null && node.type !== 'hidden'
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (ev.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openWelcome() {
+    if (state.welcomeOpen || state.started) return;
+    if (state.profileOpen) closeProfileModal(false);
+    welcomeReturnFocus = document.activeElement;
+    state.welcomeOpen = true;
+    body.classList.add('welcome-open');
+    el.welcomeModal.inert = false;
+    el.welcomeModal.setAttribute('aria-hidden', 'false');
+    el.welcomeError.textContent = '';
+    el.welcomeName.value = state.userName || '';
+    el.welcomeWish.value = state.personalWish.text || '三羊开泰';
+    selectGroup(el.welcomeColorBtns, 'welcomeColor', state.personalWish.palette || 'gold');
+    setTimeout(() => {
+      if (state.welcomeOpen) el.welcomeName.focus({ preventScroll: true });
+    }, 80);
+  }
+
+  function closeWelcome(restoreFocus) {
+    if (!state.welcomeOpen) return;
+    state.welcomeOpen = false;
+    body.classList.remove('welcome-open');
+    el.welcomeModal.inert = true;
+    el.welcomeModal.setAttribute('aria-hidden', 'true');
+    if (restoreFocus !== false && welcomeReturnFocus && typeof welcomeReturnFocus.focus === 'function') {
+      try {
+        welcomeReturnFocus.focus({ preventScroll: true });
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    welcomeReturnFocus = null;
+  }
+
+  function submitWelcome(skip) {
+    if (!state.welcomeOpen) return;
+    if (!skip) {
+      const draft = getWelcomeDraft();
+      if (!draft.wish) {
+        el.welcomeError.textContent = '先写下一句 1–8 字的主愿吧，金羊会替你记住。';
+        el.welcomeWish.focus();
+        return;
+      }
+      state.userName = draft.name;
+      state.personalWish = { to: draft.name, text: draft.wish, palette: draft.palette };
+      state.sharedWishActive = true;
+      state.onboardingDone = true;
+      savePersonalWish();
+      saveProfile();
+      applyProfileSettings();
+    } else {
+      state.onboardingDone = true;
+      saveProfile();
+      applyProfileSettings();
+    }
+    closeWelcome(false);
+    startAt(0, true);
+    if (!skip) showToast('欢迎，' + state.userName + '。你的 2027 画卷开始了');
+    state.dirty = true;
+  }
+
+  function handleWelcomeModalKeydown(ev) {
+    if (!state.welcomeOpen) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      closeWelcome(true);
+      return;
+    }
+    if (ev.key === 'Enter' && (document.activeElement === el.welcomeName || document.activeElement === el.welcomeWish)) {
+      ev.preventDefault();
+      submitWelcome(false);
+      return;
+    }
+    trapModalTab(ev, el.welcomeModal);
+  }
+
+  function openProfileModal() {
+    if (state.profileOpen) return;
+    if (state.drawerOpen) closeDrawer();
+    if (state.fortuneOpen) closeFortuneModal(false);
+    if (state.wishOpen) closeWishModal(false);
+    if (state.welcomeOpen) closeWelcome(false);
+    profileReturnFocus = el.btnMe;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    state.profileWasPlaying = state.playing;
+    freezeForFortune();
+    state.profileOpen = true;
+    body.classList.add('profile-open');
+    el.profileModal.inert = false;
+    el.profileModal.setAttribute('aria-hidden', 'false');
+    el.btnMe.setAttribute('aria-expanded', 'true');
+    fillProfileForm();
+    setTimeout(() => {
+      if (!state.profileOpen) return;
+      el.profileName.focus({ preventScroll: true });
+      el.profileName.select();
+    }, 90);
+    state.dirty = true;
+  }
+
+  function closeProfileModal(resumeOverride) {
+    if (!state.profileOpen) return;
+    const shouldResume = resumeOverride === true || (resumeOverride !== false && state.profileWasPlaying);
+    state.profileOpen = false;
+    body.classList.remove('profile-open');
+    el.profileModal.inert = true;
+    el.profileModal.setAttribute('aria-hidden', 'true');
+    el.btnMe.setAttribute('aria-expanded', 'false');
+    resetClearConfirm();
+    const wasPlaying = state.profileWasPlaying;
+    state.profileWasPlaying = false;
+    if (shouldResume) {
+      resumePlayback();
+    } else if (wasPlaying) {
+      SoundScape.pause();
+    }
+    if (profileReturnFocus && typeof profileReturnFocus.focus === 'function') {
+      try {
+        profileReturnFocus.focus({ preventScroll: true });
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    profileReturnFocus = null;
+    state.dirty = true;
+  }
+
+  function handleProfileModalKeydown(ev) {
+    if (!state.profileOpen) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      closeProfileModal();
+      return;
+    }
+    if (ev.key === 'Enter' && (document.activeElement === el.profileName || document.activeElement === el.profileWish)) {
+      ev.preventDefault();
+      saveProfileDraft(true);
+      return;
+    }
+    trapModalTab(ev, el.profileModal);
+  }
+
+  function saveProfileDraft(showMessage) {
+    const draft = getProfileDraft();
+    if (!draft.wish) {
+      el.profileError.textContent = '主愿不能为空，写一句 1–8 字的祝福吧。';
+      el.profileWish.focus();
+      return false;
+    }
+    state.userName = draft.name;
+    state.personalWish = { to: draft.name, text: draft.wish, palette: draft.palette };
+    state.lambSkin = draft.skin;
+    state.effects = draft.effects;
+    state.autoText = draft.autoText;
+    state.onboardingDone = true;
+    state.sharedWishActive = true;
+    el.profileError.textContent = '';
+    savePersonalWish();
+    saveProfile();
+    applyProfileSettings();
+    updateIdentityCardPreview();
+    state.dirty = true;
+    if (showMessage !== false) showToast('我的 2027 已更新');
+    return true;
+  }
+
+  function clearLocalPersonalData() {
+    try {
+      window.localStorage.removeItem(FORTUNE_STORE_KEY);
+      window.localStorage.removeItem(WISH_STORE_KEY);
+      window.localStorage.removeItem(PROFILE_STORE_KEY);
+    } catch (err) {
+      /* ignore */
+    }
+    state.collectedFortunes.clear();
+    state.lastFortuneIndex = null;
+    state.personalWish = { to: '', text: '', palette: 'gold' };
+    state.userName = '';
+    state.onboardingDone = false;
+    state.lambSkin = 'gold';
+    state.effects = 'standard';
+    state.autoText = true;
+    state.petCount = 0;
+    state.wishLaunches = 0;
+    state.sharedWishActive = false;
+    state.wishCredits = [];
+    Fireworks.clearUser();
+    resetClearConfirm();
+    renderFortuneResult();
+    applyProfileSettings();
+    state.dirty = true;
+  }
+
+  function handleProfileClear() {
+    if (!state.clearConfirm) {
+      state.clearConfirm = true;
+      el.btnProfileClear.textContent = '再点一次，确认清空';
+      state.clearConfirmTimer = setTimeout(resetClearConfirm, 3200);
+      return;
+    }
+    clearLocalPersonalData();
+    closeProfileModal(false);
+    showToast('本机档案已清空');
+    setTimeout(() => window.location.reload(), 520);
+  }
+
+  function buildIdentityCardDataURL() {
+    const draft = getProfileDraft();
+    const name = draft.name || '小羊';
+    const wish = draft.wish || '三羊开泰';
+    const palette = TEXT_PALETTES[draft.palette] || TEXT_PALETTES.gold;
+    const dpr = 2;
+    const W = 760;
+    const H = 1000;
+    const c = document.createElement('canvas');
+    c.width = W * dpr;
+    c.height = H * dpr;
+    const x = c.getContext('2d');
+    x.scale(dpr, dpr);
+
+    // 酒红丝绒底
+    let bg = x.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#320b0e');
+    bg.addColorStop(0.55, '#180407');
+    bg.addColorStop(1, '#3e0608');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, W, H);
+    let glow = x.createRadialGradient(110, 80, 0, 110, 80, 360);
+    glow.addColorStop(0, 'rgba(180,72,40,0.27)');
+    glow.addColorStop(1, 'rgba(180,72,40,0)');
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+    glow = x.createRadialGradient(670, 900, 0, 670, 900, 300);
+    glow.addColorStop(0, 'rgba(42,45,102,0.22)');
+    glow.addColorStop(1, 'rgba(42,45,102,0)');
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+
+    // 星屑
+    for (let i = 0; i < 96; i++) {
+      const sx = hash(i * 7.31 + 1) * W;
+      const sy = hash(i * 11.27 + 5) * H * 0.9;
+      const sr = 0.5 + hash(i * 3.37 + 9) * 1.3;
+      x.fillStyle = 'rgba(255,233,201,' + (0.1 + hash(i * 4.13) * 0.38).toFixed(3) + ')';
+      x.beginPath();
+      x.arc(sx, sy, sr, 0, TAU);
+      x.fill();
+    }
+
+    // 金线边框
+    x.strokeStyle = 'rgba(255,215,155,0.52)';
+    x.lineWidth = 1.25;
+    x.strokeRect(28.5, 28.5, W - 57, H - 57);
+    x.strokeStyle = 'rgba(255,215,155,0.16)';
+    x.lineWidth = 1;
+    x.strokeRect(38.5, 38.5, W - 77, H - 77);
+    [[28, 28], [W - 28, 28], [28, H - 28], [W - 28, H - 28]].forEach(([cx, cy]) => {
+      x.beginPath();
+      x.arc(cx, cy, 8, 0, TAU);
+      x.strokeStyle = 'rgba(255,215,155,0.42)';
+      x.stroke();
+      x.beginPath();
+      x.arc(cx, cy, 2.4, 0, TAU);
+      x.fillStyle = 'rgba(255,222,168,0.7)';
+      x.fill();
+    });
+
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#c8a376';
+    x.font = '600 18px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText('2027  ·  丁未羊年', 380, 92);
+    x.fillStyle = '#b58a65';
+    x.font = '600 15px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText('羊 年 主 理 人', 380, 142);
+
+    // 名字
+    let nameSize = 108;
+    do {
+      x.font = '700 ' + nameSize + 'px "STXingkai","KaiTi","STKaiti","Microsoft YaHei",serif';
+      if (x.measureText(name).width <= 570) break;
+      nameSize -= 3;
+    } while (nameSize > 54);
+    let tg = x.createLinearGradient(0, 220 - nameSize / 2, 0, 250 + nameSize / 2);
+    tg.addColorStop(0, palette.colors[0]);
+    tg.addColorStop(0.55, palette.colors[1]);
+    tg.addColorStop(1, palette.colors[2]);
+    x.fillStyle = tg;
+    x.fillText(name, 380, 236);
+
+    x.strokeStyle = 'rgba(255,214,152,0.24)';
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(255, 306);
+    x.lineTo(505, 306);
+    x.stroke();
+    x.fillStyle = '#ab8a70';
+    x.font = '600 16px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText('2 0 2 7  主 愿', 380, 337);
+
+    // 主愿
+    let wishSize = 104;
+    do {
+      x.font = '800 ' + wishSize + 'px "Microsoft YaHei","SimHei",sans-serif';
+      if (x.measureText(wish).width <= 590) break;
+      wishSize -= 3;
+    } while (wishSize > 46);
+    tg = x.createLinearGradient(0, 405 - wishSize / 2, 0, 440 + wishSize / 2);
+    tg.addColorStop(0, palette.colors[0]);
+    tg.addColorStop(0.55, palette.colors[1]);
+    tg.addColorStop(1, palette.colors[2]);
+    x.fillStyle = tg;
+    x.filter = 'blur(0px)';
+    x.fillText(wish, 380, 433);
+
+    // 盘羊角
+    x.save();
+    x.translate(380, 549);
+    x.scale(1.4, 1.4);
+    x.translate(-42, -14);
+    x.strokeStyle = 'rgba(224,174,117,0.84)';
+    x.lineWidth = 1.55;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(42, 21);
+    x.bezierCurveTo(32, 19, 28, 12, 34, 8);
+    x.bezierCurveTo(39, 5, 46, 9, 44, 14);
+    x.bezierCurveTo(43, 17, 39, 18, 36, 16);
+    x.moveTo(42, 21);
+    x.bezierCurveTo(52, 19, 56, 12, 50, 8);
+    x.bezierCurveTo(45, 5, 38, 9, 40, 14);
+    x.bezierCurveTo(41, 17, 45, 18, 48, 16);
+    x.stroke();
+    x.restore();
+
+    // 羊年印章
+    x.save();
+    x.translate(131, 665);
+    x.rotate(-0.055);
+    let sg = x.createLinearGradient(0, -43, 0, 43);
+    sg.addColorStop(0, '#ad3021');
+    sg.addColorStop(1, '#5a0b09');
+    x.fillStyle = sg;
+    x.fillRect(-43, -43, 86, 86);
+    x.strokeStyle = 'rgba(255,216,154,0.76)';
+    x.lineWidth = 2;
+    x.strokeRect(-38, -38, 76, 76);
+    x.fillStyle = '#ffe1aa';
+    x.font = '700 52px "STXingkai","KaiTi","STKaiti",serif';
+    x.fillText('羊', 0, 3);
+    x.restore();
+
+    // 四项小档案
+    const stats = [
+      ['本命色', COLOR_NAMES[draft.palette] || COLOR_NAMES.gold, 231, 665],
+      ['福气值', String(getLuckScore()), 425, 665],
+      ['福签', state.collectedFortunes.size + ' / 8', 231, 748],
+      ['摸摸金羊', state.petCount + ' 次', 425, 748]
+    ];
+    stats.forEach(([label, value, sx, sy]) => {
+      x.fillStyle = '#a88770';
+      x.font = '500 12px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.textAlign = 'left';
+      x.fillText(label, sx, sy - 13);
+      x.fillStyle = '#e7c394';
+      x.font = '600 24px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText(value, sx, sy + 16);
+      x.textAlign = 'center';
+    });
+
+    // 右下角的盘羊角纹章
+    x.save();
+    x.translate(618, 718);
+    x.beginPath();
+    x.arc(0, 0, 49, 0, TAU);
+    x.strokeStyle = 'rgba(223,177,122,0.36)';
+    x.lineWidth = 1.2;
+    x.stroke();
+    x.scale(0.92, 0.92);
+    x.translate(-42, -16);
+    x.strokeStyle = 'rgba(223,177,122,0.68)';
+    x.lineWidth = 1.6;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(42, 21);
+    x.bezierCurveTo(32, 19, 28, 12, 34, 8);
+    x.bezierCurveTo(39, 5, 46, 9, 44, 14);
+    x.bezierCurveTo(43, 17, 39, 18, 36, 16);
+    x.moveTo(42, 21);
+    x.bezierCurveTo(52, 19, 56, 12, 50, 8);
+    x.bezierCurveTo(45, 5, 38, 9, 40, 14);
+    x.bezierCurveTo(41, 17, 45, 18, 48, 16);
+    x.stroke();
+    x.restore();
+
+    x.strokeStyle = 'rgba(255,215,155,0.2)';
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(74, 811);
+    x.lineTo(686, 811);
+    x.stroke();
+    x.fillStyle = '#c8a37a';
+    x.font = '600 18px "SimSun","Songti SC",serif';
+    x.fillText('三羊开泰  ·  喜气洋洋  ·  岁岁安羊', 380, 850);
+    x.fillStyle = '#81685a';
+    x.font = '500 10px Georgia,"Times New Roman",serif';
+    x.fillText('2027 NEW YEAR  ·  YOUR YEAR OF THE GOAT', 380, 885);
+    x.fillStyle = '#dab17f';
+    x.font = '500 15px Georgia,"Times New Roman",serif';
+    x.fillText('NO. ' + computeSerial(name, wish, draft.palette), 380, 925);
+    x.fillStyle = '#8f715c';
+    x.font = '500 11px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText('把名字写进画卷  ·  把心愿放上夜空', 380, 953);
+
+    return c.toDataURL('image/png');
+  }
+
+  function downloadIdentityCard() {
+    const draft = getProfileDraft();
+    if (!draft.wish) {
+      el.profileError.textContent = '主愿不能为空，写一句 1–8 字的祝福吧。';
+      el.profileWish.focus();
+      return;
+    }
+    if (!saveProfileDraft(false)) return;
+    let dataURL;
+    try {
+      dataURL = buildIdentityCardDataURL();
+    } catch (err) {
+      showToast('身份卡生成失败，请再试一次');
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = dataURL;
+    link.download = '羊年身份卡-' + (draft.name || '我的') + '.png';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast('身份卡已生成，看看下载文件夹吧');
+  }
+
+  function spawnPetFX() {
+    if (!heroAnchor) return;
+    const h = heroAnchor;
+    for (let i = 0; i < 7; i++) {
+      const node = document.createElement('span');
+      node.className = 'pet-heart';
+      node.textContent = i % 3 === 0 ? '✦' : '♡';
+      node.style.left = (h.cx + (Math.random() - 0.5) * 50).toFixed(1) + 'px';
+      node.style.top = (h.top + 12 + Math.random() * 30).toFixed(1) + 'px';
+      node.style.setProperty('--dx', ((Math.random() - 0.5) * 62).toFixed(1) + 'px');
+      node.style.setProperty('--rot', ((Math.random() - 0.5) * 34).toFixed(1) + 'deg');
+      node.style.animationDelay = (Math.random() * 0.14).toFixed(2) + 's';
+      node.style.fontSize = (11 + Math.random() * 8).toFixed(1) + 'px';
+      stage.appendChild(node);
+      setTimeout(() => node.remove(), 1900);
+    }
+    const bleat = document.createElement('span');
+    bleat.className = 'pet-bleat';
+    bleat.textContent = state.petCount % 2 ? '咩～' : '咩 ♡';
+    bleat.style.left = (h.cx + 22).toFixed(1) + 'px';
+    bleat.style.top = (h.top + 18).toFixed(1) + 'px';
+    stage.appendChild(bleat);
+    setTimeout(() => bleat.remove(), 1400);
+    if (el.heroLamb.animate) {
+      el.heroLamb.animate([
+        { filter: 'brightness(1)' },
+        { filter: 'brightness(1.65) drop-shadow(0 0 13px rgba(255,202,132,.5))' },
+        { filter: 'brightness(1)' }
+      ], { duration: 480, easing: 'ease-out' });
+    }
+  }
+
+  function petLamb() {
+    state.petCount = Math.min(999, state.petCount + 1);
+    saveProfile();
+    spawnPetFX();
+    if (state.started) SoundScape.chime();
+    const milestones = [1, 5, 10, 20, 50, 88, 100, 188, 288, 520, 888];
+    if (milestones.includes(state.petCount)) {
+      showToast('咩～ 已摸摸金羊 ' + state.petCount + ' 次，福气 +2');
+    }
+    if (state.profileOpen) updateIdentityCardPreview();
+  }
+
+  /* ------------------------------------------------------------------ */
   /* 画布尺寸与视口                                                     */
   /* ------------------------------------------------------------------ */
 
@@ -2273,7 +2991,8 @@
     if (state.drawerOpen) return;
     if (state.fortuneOpen) return;
     if (state.wishOpen) return;
-    if (ev.target.closest && ev.target.closest('#hud,#topbar,.chapter-drawer,.drawer-backdrop,#startButton,.fortune-button,.fortune-modal,.fortune-backdrop,.fortune-close,.wish-button,.wish-modal,.wish-backdrop,.wish-close,.toast')) return;
+    if (state.welcomeOpen || state.profileOpen) return;
+    if (ev.target.closest && ev.target.closest('#hud,#topbar,.chapter-drawer,.drawer-backdrop,#startButton,.fortune-button,.fortune-modal,.fortune-backdrop,.fortune-close,.wish-button,.wish-modal,.wish-backdrop,.wish-close,.profile-modal,.profile-backdrop,.profile-close,.welcome-modal,.welcome-backdrop,.welcome-start,.welcome-skip,.hero-lamb,.toast')) return;
     const nx = clamp(ev.clientX / window.innerWidth, 0.03, 0.97);
     const ny = clamp(ev.clientY / window.innerHeight, 0.06, 0.86);
     state.clickCount++;
@@ -2282,12 +3001,21 @@
     state.dirty = true;
   }
 
+  function requestStart() {
+    if (state.started) {
+      if (!state.playing) resumePlayback();
+      return;
+    }
+    if (state.onboardingDone || state.sharedWishActive) startAt(0, true);
+    else openWelcome();
+  }
+
   function bindEvents() {
     el.startButton.addEventListener('click', () => {
-      if (!state.started) startAt(0, true);
-      else resumePlayback();
+      requestStart();
     });
 
+    el.btnMe.addEventListener('click', openProfileModal);
     el.btnPlay.addEventListener('click', togglePlayback);
     el.btnReplay.addEventListener('click', replay);
     el.btnStar.addEventListener('click', replay);
@@ -2337,6 +3065,77 @@
     el.btnWishLaunch.addEventListener('click', launchWish);
     el.btnWishLink.addEventListener('click', copyWishLink);
 
+    el.welcomeName.addEventListener('input', () => {
+      const clean = sanitizeShortInput(el.welcomeName.value, 6);
+      if (clean !== el.welcomeName.value) el.welcomeName.value = clean;
+      el.welcomeError.textContent = '';
+    });
+    el.welcomeWish.addEventListener('input', () => {
+      const clean = sanitizeShortInput(el.welcomeWish.value, 8);
+      if (clean !== el.welcomeWish.value) el.welcomeWish.value = clean;
+      el.welcomeError.textContent = '';
+    });
+    el.welcomeColorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectGroup(el.welcomeColorBtns, 'welcomeColor', btn.dataset.welcomeColor);
+        el.welcomeError.textContent = '';
+      });
+    });
+    el.btnWelcomeStart.addEventListener('click', () => submitWelcome(false));
+    el.btnWelcomeSkip.addEventListener('click', () => submitWelcome(true));
+    el.welcomeBackdrop.addEventListener('click', () => closeWelcome(true));
+
+    el.btnProfileClose.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      closeProfileModal();
+    });
+    el.profileBackdrop.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      closeProfileModal();
+    });
+    el.profileName.addEventListener('input', () => {
+      const clean = sanitizeShortInput(el.profileName.value, 6);
+      if (clean !== el.profileName.value) el.profileName.value = clean;
+      el.profileError.textContent = '';
+      updateIdentityCardPreview();
+    });
+    el.profileWish.addEventListener('input', () => {
+      const clean = sanitizeShortInput(el.profileWish.value, 8);
+      if (clean !== el.profileWish.value) el.profileWish.value = clean;
+      el.profileError.textContent = '';
+      updateIdentityCardPreview();
+    });
+    el.profileColorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectGroup(el.profileColorBtns, 'profileColor', btn.dataset.profileColor);
+        el.profileError.textContent = '';
+        updateIdentityCardPreview();
+      });
+    });
+    el.profileSkinBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectGroup(el.profileSkinBtns, 'profileSkin', btn.dataset.profileSkin);
+        updateIdentityCardPreview();
+      });
+    });
+    el.profileEffectBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectGroup(el.profileEffectBtns, 'profileEffect', btn.dataset.profileEffect);
+        updateIdentityCardPreview();
+      });
+    });
+    el.profileAutoText.addEventListener('change', () => {
+      updateIdentityCardPreview();
+    });
+    el.btnProfileSave.addEventListener('click', () => saveProfileDraft(true));
+    el.btnProfileDownload.addEventListener('click', downloadIdentityCard);
+    el.btnProfileClear.addEventListener('click', handleProfileClear);
+
+    el.heroLamb.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      petLamb();
+    });
+
     el.btnList.addEventListener('click', () => openDrawer(el.btnList));
     el.btnTopList.addEventListener('click', () => openDrawer(el.btnTopList));
     el.btnCloseDrawer.addEventListener('click', closeDrawer);
@@ -2374,6 +3173,14 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.defaultPrevented) return;
+      if (state.welcomeOpen) {
+        handleWelcomeModalKeydown(ev);
+        return;
+      }
+      if (state.profileOpen) {
+        handleProfileModalKeydown(ev);
+        return;
+      }
       if (state.fortuneOpen) {
         handleFortuneModalKeydown(ev);
         return;
@@ -2393,7 +3200,7 @@
       if (ev.code === 'Space' || ev.key === ' ') {
         if (tag === 'BUTTON' && !state.drawerOpen) return;
         ev.preventDefault();
-        if (!state.started) startAt(0, true);
+        if (!state.started) requestStart();
         else togglePlayback();
         return;
       }
@@ -2422,6 +3229,11 @@
         if (!state.started) return;
         ev.preventDefault();
         toggleWish();
+        return;
+      }
+      if (ev.key === 'p' || ev.key === 'P') {
+        ev.preventDefault();
+        openProfileModal();
         return;
       }
       if (state.started && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) {
@@ -2468,6 +3280,8 @@
     Fireworks.init();
     loadStoredFortunes();
     loadPersonalWish();
+    loadProfile();
+    applyProfileSettings();
     renderFortuneResult();
     bindEvents();
     syncStateAttrs();
@@ -2566,6 +3380,32 @@
         sharedFromLink: state.sharedWishActive
       };
     },
+    openProfile() {
+      openProfileModal();
+    },
+    closeProfile(resume) {
+      closeProfileModal(resume);
+    },
+    saveProfileDraft,
+    downloadIdentityCard,
+    buildIdentityCardDataURL,
+    clearLocalPersonalData,
+    get myProfile() {
+      return {
+        name: state.userName,
+        onboarded: state.onboardingDone,
+        lambSkin: state.lambSkin,
+        effects: state.effects,
+        autoText: state.autoText,
+        petCount: state.petCount,
+        wishLaunches: state.wishLaunches,
+        luck: getLuckScore()
+      };
+    },
+    openWelcome() {
+      openWelcome();
+    },
+    petLamb,
     toggleMute,
     toggleFullscreen,
     spawnFirework(nx, ny) {

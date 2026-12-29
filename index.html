@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#210006">
-  <meta name="description" content="2027 丁未羊年限定版 · 在金羊报时画卷里摇羊年福签、写专属心愿，把自己的祝福化成文字烟花放上夜空。">
+  <meta name="description" content="2027 丁未羊年主理人版：写下称呼和主愿，摸金羊、摇福签、写专属心愿文字烟花、换皮肤和动效，并生成下载你的羊年身份卡。">
   <meta property="og:title" content="2027 新春快乐 · 金羊报时 · 三羊开泰">
-  <meta property="og:description" content="金羊报时，新岁祝愿，新春快乐，烟火漫游。摇羊年福签、写专属心愿，把一句只属于你的祝福放上夜空。">
+  <meta property="og:description" content="金羊报时，新岁祝愿，新春快乐，烟火漫游。写称呼与主愿，摸金羊、摇福签、放专属文字烟花，生成你的 2027 羊年身份卡。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dyy04-yang.github.io/2027-goat-blessing/">
   <meta property="og:image" content="https://dyy04-yang.github.io/2027-goat-blessing/preview.jpg">
   <link rel="canonical" href="https://dyy04-yang.github.io/2027-goat-blessing/">
-  <title>2027 新春快乐 · 金羊报时 · 三羊开泰</title>
+  <title>2027 新春快乐 · 金羊报时 · 三羊开泰 · 主理人版</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23210006'/%3E%3Cg stroke='%23f4d29c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 10v44M10 32h44M17 17l30 30M47 17L17 47'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f4d29c' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -19,8 +19,8 @@
   <div class="sky-navy" id="skyNavy" aria-hidden="true"></div>
   <canvas class="fireworks-canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
 
-  <main class="stage" id="stage" aria-label="2027 金羊报时 · 三羊开泰 · 跨年互动画卷">
-    <h1 class="sr-only">2027 新春快乐 · 金羊报时 · 三羊开泰</h1>
+  <main class="stage" id="stage" aria-label="2027 金羊报时 · 三羊开泰 · 羊年主理人互动画卷">
+    <h1 class="sr-only">2027 新春快乐 · 金羊报时 · 三羊开泰 · 羊年主理人版</h1>
     <p class="sr-only">
       金羊报时，新岁祝愿，新春快乐，烟火漫游。祝我们一年四季都浪漫，保持热爱，奔赴下一场山海；
       愿一切美好都如期而至，把鸡毛蒜皮换成风和日丽；平安喜乐，今朝多胜意，岁末常欢喜；
@@ -64,14 +64,14 @@
       <img class="sprite main-subtitle" id="mainSubtitle" src="assets/main-subtitle.png" width="878" height="57" alt="" draggable="false">
       <div class="title-goat-ornament" id="titleGoatOrnament" aria-hidden="true">
         <svg viewBox="0 0 84 26" aria-hidden="true"><path d="M42 21C32 19 28 12 34 8c5-3 12 1 10 6-1 3-5 4-8 2M42 21c10-2 14-9 8-13-5-3-12 1-10 6 1 3 5 4 8 2"/></svg>
-        <span>丁未羊年 <i>·</i> 三羊开泰</span>
+        <span id="titleGoatText">丁未羊年 · 三羊开泰</span>
       </div>
     </section>
 
     <!-- 主角小羊（贯穿前两章） -->
-    <div class="hero-lamb" id="heroLamb" aria-hidden="true">
+    <button class="hero-lamb" id="heroLamb" type="button" aria-label="摸摸金羊，沾沾喜气" title="摸摸金羊">
       <img src="assets/lamb.png" width="98" height="126" alt="" draggable="false">
-    </div>
+    </button>
 
     <!-- 幕内金色粒子与转场 -->
     <canvas class="fx-canvas" id="fxCanvas" width="2224" height="1152" aria-hidden="true"></canvas>
@@ -85,6 +85,9 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17"/><circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none"/></g></svg>
       </button>
       <div class="top-actions">
+        <button class="icon-button me-button" id="btnMe" type="button" aria-label="我的羊年档案与设置" aria-haspopup="dialog" aria-controls="profileModal" aria-expanded="false" title="我的 2027">
+          <span class="me-button-seal" aria-hidden="true">我</span>
+        </button>
         <button class="icon-button" id="btnSound" type="button" aria-label="关闭声音" title="声音">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 9.4h3.2L11.7 5.8v12.4L7.2 14.6H4z"/>
@@ -105,7 +108,7 @@
     <!-- 开始按钮 -->
     <button class="start-button" id="startButton" type="button">
       <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 1.6 10.8 7 2 12.4Z"/></svg>
-      <span>开始跨年</span>
+      <span id="startButtonLabel">开始跨年</span>
     </button>
 
     <!-- 底部迷你播放条 -->
@@ -243,6 +246,130 @@
       </footer>
     </section>
 
+    <!-- 第一次开始前的称呼 / 主愿设定 -->
+    <div class="welcome-backdrop" id="welcomeBackdrop" aria-hidden="true"></div>
+    <section class="welcome-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeHeading" aria-hidden="true" inert>
+      <div class="welcome-horns" aria-hidden="true">
+        <svg viewBox="0 0 84 26"><path d="M42 21C32 19 28 12 34 8c5-3 12 1 10 6-1 3-5 4-8 2M42 21c10-2 14-9 8-13-5-3-12 1-10 6 1 3 5 4 8 2"/></svg>
+      </div>
+      <div class="welcome-kicker">2027 <i>·</i> 丁未羊年 <i>·</i> 你的跨年画卷</div>
+      <h2 id="welcomeHeading">先告诉金羊，<br><em>该怎么称呼你？</em></h2>
+      <p>把名字写进金箔落款，把心愿放上夜空。<br>这一卷，由你主理。</p>
+      <div class="welcome-form">
+        <label class="welcome-field">
+          <span>怎么称呼你 <em>最多 6 字</em></span>
+          <input id="welcomeName" type="text" maxlength="6" placeholder="小羊 / 阿福 / 我们" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="welcome-field">
+          <span>2027 的主愿 <em>1–8 字</em></span>
+          <input id="welcomeWish" type="text" maxlength="8" placeholder="三羊开泰" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="welcome-color-row">
+          <span>本命色</span>
+          <div class="welcome-colors" role="group" aria-label="本命色">
+            <button class="welcome-color is-selected" type="button" data-welcome-color="gold" aria-pressed="true"><i></i>流金</button>
+            <button class="welcome-color" type="button" data-welcome-color="pink" aria-pressed="false"><i></i>胭脂</button>
+            <button class="welcome-color" type="button" data-welcome-color="blue" aria-pressed="false"><i></i>星夜</button>
+            <button class="welcome-color" type="button" data-welcome-color="white" aria-pressed="false"><i></i>初雪</button>
+          </div>
+        </div>
+      </div>
+      <div class="welcome-actions">
+        <button class="welcome-start" id="btnWelcomeStart" type="button">收下祝福，开始跨年<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
+        <button class="welcome-skip" id="btnWelcomeSkip" type="button">先随便看看</button>
+      </div>
+      <p class="welcome-error" id="welcomeError" role="alert"></p>
+      <div class="welcome-foot">名字会写进金箔落款 <i>·</i> 所有内容只保存在本机 <i>·</i> 之后可在「我的」里修改</div>
+    </section>
+
+    <!-- 羊年主理人｜档案、身份卡与偏好设置 -->
+    <div class="profile-backdrop" id="profileBackdrop" aria-hidden="true"></div>
+    <section class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileHeading" aria-hidden="true" inert>
+      <button class="profile-close" id="btnProfileClose" type="button" aria-label="关闭我的羊年档案">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+      <div class="profile-left">
+        <div class="profile-kicker">MY 2027 <i>·</i> 羊年主理人档案</div>
+        <div class="id-card" id="idCard" data-card-palette="gold">
+          <div class="id-card-stars" aria-hidden="true"></div>
+          <div class="id-card-head">2027 <i>·</i> 丁未羊年</div>
+          <div class="id-card-role">羊年主理人</div>
+          <div class="id-card-name" id="idCardName">小羊</div>
+          <div class="id-card-label">2027 主愿</div>
+          <div class="id-card-wish" id="idCardWish">三羊开泰</div>
+          <svg class="id-card-horns" viewBox="0 0 84 26" aria-hidden="true"><path d="M42 21C32 19 28 12 34 8c5-3 12 1 10 6-1 3-5 4-8 2M42 21c10-2 14-9 8-13-5-3-12 1-10 6 1 3 5 4 8 2"/></svg>
+          <div class="id-card-bottom">
+            <div class="id-card-seal">羊</div>
+            <div class="id-card-stats">
+              <div><span>本命色</span><b id="idCardColor">流金</b></div>
+              <div><span>福气值</span><b id="idCardLuck">68</b></div>
+              <div><span>福签</span><b id="idCardFortune">0 / 8</b></div>
+              <div><span>摸摸金羊</span><b id="idCardPets">0 次</b></div>
+            </div>
+            <img class="id-card-lamb" src="assets/lamb.png" width="98" height="126" alt="">
+          </div>
+          <div class="id-card-serial" id="idCardSerial">NO. DW-2027-0001</div>
+        </div>
+        <div class="profile-left-note">这张卡会跟着你的名字、主愿与收藏一起变化</div>
+      </div>
+      <div class="profile-right">
+        <div class="profile-head">
+          <div class="profile-eyebrow">丁未羊年 <i>·</i> 专属设置</div>
+          <h2 id="profileHeading">我的跨年画卷</h2>
+          <p>改个称呼，换种心情。所有设置只保存在这台设备。</p>
+        </div>
+        <div class="profile-fields">
+          <label class="profile-field">
+            <span>怎么称呼你 <em>最多 6 字</em></span>
+            <input id="profileName" type="text" maxlength="6" placeholder="小羊 / 阿福" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="profile-field">
+            <span>2027 主愿 <em>1–8 字</em></span>
+            <input id="profileWish" type="text" maxlength="8" placeholder="三羊开泰" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="profile-option-row">
+          <span class="profile-option-label">本命色</span>
+          <div class="profile-colors" id="profileColors" role="group" aria-label="本命色">
+            <button class="profile-color is-selected" type="button" data-profile-color="gold" aria-pressed="true"><i></i>流金</button>
+            <button class="profile-color" type="button" data-profile-color="pink" aria-pressed="false"><i></i>胭脂</button>
+            <button class="profile-color" type="button" data-profile-color="blue" aria-pressed="false"><i></i>星夜</button>
+            <button class="profile-color" type="button" data-profile-color="white" aria-pressed="false"><i></i>初雪</button>
+          </div>
+        </div>
+        <div class="profile-option-row">
+          <span class="profile-option-label">小羊皮肤</span>
+          <div class="profile-skins" id="profileSkins" role="group" aria-label="小羊皮肤">
+            <button class="profile-skin is-selected" type="button" data-profile-skin="gold" aria-pressed="true"><i></i>流金</button>
+            <button class="profile-skin" type="button" data-profile-skin="rose" aria-pressed="false"><i></i>绯红</button>
+            <button class="profile-skin" type="button" data-profile-skin="moon" aria-pressed="false"><i></i>月蓝</button>
+          </div>
+        </div>
+        <div class="profile-option-row">
+          <span class="profile-option-label">烟花动效</span>
+          <div class="profile-effects" id="profileEffects" role="group" aria-label="烟花动效">
+            <button class="profile-effect" type="button" data-profile-effect="light" aria-pressed="false">轻盈</button>
+            <button class="profile-effect is-selected" type="button" data-profile-effect="standard" aria-pressed="true">标准</button>
+            <button class="profile-effect" type="button" data-profile-effect="rich" aria-pressed="false">盛大</button>
+          </div>
+        </div>
+        <label class="profile-toggle">
+          <span>终章自动文字烟花 <em>羊年大吉 · 三羊开泰</em></span>
+          <input id="profileAutoText" type="checkbox">
+          <i aria-hidden="true"></i>
+        </label>
+        <p class="profile-error" id="profileError" role="alert"></p>
+        <div class="profile-actions">
+          <button class="profile-save" id="btnProfileSave" type="button">保存我的设置</button>
+          <button class="profile-download" id="btnProfileDownload" type="button">下载我的身份卡<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 17h12"/></svg></button>
+        </div>
+        <div class="profile-bottom-row">
+          <button class="profile-clear" id="btnProfileClear" type="button">清空本机档案</button>
+          <span>不联网 <i>·</i> 不上传 <i>·</i> 只属于你</span>
+        </div>
+      </div>
+    </section>
+
     <!-- 章节目录 -->
     <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
     <aside class="chapter-drawer" id="chapterDrawer" aria-label="章节目录" aria-hidden="true" inert>
@@ -273,7 +400,7 @@
           <span class="chapter-body"><span class="chapter-title"><span>烟火漫游</span><span class="chapter-time">10 · ∞</span></span><span class="chapter-desc">轻点夜空，为新年放一朵烟花</span></span>
         </button>
       </div>
-      <div class="drawer-foot"><span>G 福签 · W 写心愿</span><span>空格 暂停 · R 重播 · F 全屏</span></div>
+      <div class="drawer-foot"><span>G 福签 · W 心愿 · P 我的</span><span>空格 暂停 · R 重播</span></div>
     </aside>
   </main>
 

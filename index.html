@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#210006">
+  <meta name="description" content="2027 丁未羊年限定版 · 在金羊报时画卷里摇羊年福签、写专属心愿，把自己的祝福化成文字烟花放上夜空。">
+  <meta property="og:title" content="2027 新春快乐 · 金羊报时 · 三羊开泰">
+  <meta property="og:description" content="金羊报时，新岁祝愿，新春快乐，烟火漫游。摇羊年福签、写专属心愿，把一句只属于你的祝福放上夜空。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dyy04-yang.github.io/2027-goat-blessing/">
+  <meta property="og:image" content="https://dyy04-yang.github.io/2027-goat-blessing/preview.jpg">
+  <link rel="canonical" href="https://dyy04-yang.github.io/2027-goat-blessing/">
+  <title>2027 新春快乐 · 金羊报时 · 三羊开泰</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23210006'/%3E%3Cg stroke='%23f4d29c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 10v44M10 32h44M17 17l30 30M47 17L17 47'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f4d29c' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-started="false" data-playing="false" data-muted="false" data-phase="idle">
+  <div class="sky-navy" id="skyNavy" aria-hidden="true"></div>
+  <canvas class="fireworks-canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
+
+  <main class="stage" id="stage" aria-label="2027 金羊报时 · 三羊开泰 · 跨年互动画卷">
+    <h1 class="sr-only">2027 新春快乐 · 金羊报时 · 三羊开泰</h1>
+    <p class="sr-only">
+      金羊报时，新岁祝愿，新春快乐，烟火漫游。祝我们一年四季都浪漫，保持热爱，奔赴下一场山海；
+      愿一切美好都如期而至，把鸡毛蒜皮换成风和日丽；平安喜乐，今朝多胜意，岁末常欢喜；
+      一顺百顺千日顺，生福生财生长寿，羊年好景好前程；和更好的自己碰面。
+      祝愿大家，此刻、未来，都幸福。羊年限定版还藏着一支开运福签，以及一场可以亲手写下的专属心愿烟花。
+    </p>
+
+    <!-- 第一章｜金羊报时 -->
+    <section class="scene travel-scene" id="travelScene" aria-hidden="true">
+      <img class="sprite dial-base" id="dialBase" src="assets/dial-base.png" width="1112" height="576" alt="" draggable="false">
+      <img class="sprite sun-sprite" id="sunSprite" src="assets/sun.png" width="89" height="94" alt="" draggable="false">
+      <img class="sprite moon-sprite" id="moonSprite" src="assets/moon.png" width="98" height="82" alt="" draggable="false">
+      <img class="sprite road-sprite" id="roadSprite" src="assets/road-end.png" width="880" height="50" alt="" draggable="false">
+      <div class="goat-year-badge" aria-hidden="true">丁未羊年</div>
+    </section>
+
+    <!-- 第二章｜新岁祝愿 -->
+    <section class="scene blessing-scene" id="blessingScene" aria-hidden="true">
+      <div class="blessing-stage" id="blessingStage">
+        <img class="sprite blessing-title" id="blessingTitle" src="assets/blessing-title.png" width="585" height="164" alt="" draggable="false">
+
+        <img class="collage-block" data-block="c-2027" src="assets/c-2027.png" style="left:443px;top:142px;width:200px;height:76px" width="200" height="76" alt="" draggable="false">
+        <img class="collage-block" data-block="c-luck" src="assets/c-luck.png" style="left:450px;top:218px;width:222px;height:188px" width="222" height="188" alt="" draggable="false">
+        <img class="collage-block" data-block="c-upperleft" src="assets/c-upperleft.png" style="left:56px;top:50px;width:264px;height:96px" width="264" height="96" alt="" draggable="false">
+        <img class="collage-block" data-block="c-leftphrase" src="assets/c-leftphrase.png" style="left:208px;top:150px;width:192px;height:154px" width="192" height="154" alt="" draggable="false">
+        <img class="collage-block" data-block="c-leftlower" src="assets/c-leftlower.png" style="left:206px;top:306px;width:194px;height:114px" width="194" height="114" alt="" draggable="false">
+        <img class="collage-block" data-block="c-leftcols" src="assets/c-leftcols.png" style="left:82px;top:165px;width:120px;height:247px" width="120" height="247" alt="" draggable="false">
+        <img class="collage-block" data-block="c-topright" src="assets/c-topright.png" style="left:820px;top:30px;width:230px;height:138px" width="230" height="138" alt="" draggable="false">
+        <img class="collage-block" data-block="c-rightphrase" src="assets/c-rightphrase.png" style="left:700px;top:140px;width:145px;height:162px" width="145" height="162" alt="" draggable="false">
+        <img class="collage-block" data-block="c-rightlower" src="assets/c-rightlower.png" style="left:691px;top:296px;width:160px;height:145px" width="160" height="145" alt="" draggable="false">
+        <img class="collage-block" data-block="c-rightcols" src="assets/c-rightcols.png" style="left:925px;top:165px;width:120px;height:245px" width="120" height="245" alt="" draggable="false">
+        <img class="collage-block" data-block="c-bottomcenter" src="assets/c-bottomcenter.png" style="left:420px;top:440px;width:358px;height:81px" width="358" height="81" alt="" draggable="false">
+        <img class="collage-block" data-block="c-bottomleft" src="assets/c-bottomleft.png" style="left:82px;top:416px;width:313px;height:113px" width="313" height="113" alt="" draggable="false">
+        <img class="collage-block" data-block="c-bottomright" src="assets/c-bottomright.png" style="left:845px;top:410px;width:207px;height:118px" width="207" height="118" alt="" draggable="false">
+      </div>
+    </section>
+
+    <!-- 第三章｜新春快乐 -->
+    <section class="scene title-scene" id="titleScene" aria-hidden="true">
+      <img class="sprite main-title" id="mainTitle" src="assets/main-title.png" width="892" height="177" alt="" draggable="false">
+      <img class="sprite main-subtitle" id="mainSubtitle" src="assets/main-subtitle.png" width="878" height="57" alt="" draggable="false">
+      <div class="title-goat-ornament" id="titleGoatOrnament" aria-hidden="true">
+        <svg viewBox="0 0 84 26" aria-hidden="true"><path d="M42 21C32 19 28 12 34 8c5-3 12 1 10 6-1 3-5 4-8 2M42 21c10-2 14-9 8-13-5-3-12 1-10 6 1 3 5 4 8 2"/></svg>
+        <span>丁未羊年 <i>·</i> 三羊开泰</span>
+      </div>
+    </section>
+
+    <!-- 主角小羊（贯穿前两章） -->
+    <div class="hero-lamb" id="heroLamb" aria-hidden="true">
+      <img src="assets/lamb.png" width="98" height="126" alt="" draggable="false">
+    </div>
+
+    <!-- 幕内金色粒子与转场 -->
+    <canvas class="fx-canvas" id="fxCanvas" width="2224" height="1152" aria-hidden="true"></canvas>
+    <div class="scene-flash" id="sceneFlash" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="wish-credit" id="wishCredit" aria-live="polite"></div>
+
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <button class="icon-button star-button" id="btnStar" type="button" aria-label="从头重播" title="从头重播">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17"/><circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none"/></g></svg>
+      </button>
+      <div class="top-actions">
+        <button class="icon-button" id="btnSound" type="button" aria-label="关闭声音" title="声音">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.4h3.2L11.7 5.8v12.4L7.2 14.6H4z"/>
+            <g class="sound-waves"><path d="M15.1 9.1a4.2 4.2 0 0 1 0 5.8"/><path d="M18.2 6.4a8.2 8.2 0 0 1 0 11.2"/></g>
+            <g class="sound-muted"><path d="M15.6 9l5 6M20.6 9l-5 6"/></g>
+          </svg>
+        </button>
+        <button class="icon-button" id="btnTopList" type="button" aria-label="打开章节目录" title="章节目录" aria-controls="chapterDrawer" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3.8" cy="5" r=".8" fill="currentColor" stroke="none"/><circle cx="3.8" cy="10" r=".8" fill="currentColor" stroke="none"/><circle cx="3.8" cy="15" r=".8" fill="currentColor" stroke="none"/><path d="M7 5h9M7 10h9M7 15h9"/></svg>
+        </button>
+        <button class="icon-button" id="btnFullscreen" type="button" aria-label="进入全屏" title="全屏">
+          <svg class="fs-enter" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>
+          <svg class="fs-exit" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4H3M17 7h-4V3M13 17v-4h4M3 13h4v4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 开始按钮 -->
+    <button class="start-button" id="startButton" type="button">
+      <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 1.6 10.8 7 2 12.4Z"/></svg>
+      <span>开始跨年</span>
+    </button>
+
+    <!-- 底部迷你播放条 -->
+    <div class="player-pill" id="hud" role="group" aria-label="画卷播放控制">
+      <button class="hud-btn" id="btnPlay" type="button" aria-label="暂停" title="暂停 / 继续">
+        <svg class="ico-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.6" y="2" width="3" height="10" rx=".9"/><rect x="8.4" y="2" width="3" height="10" rx=".9"/></svg>
+        <svg class="ico-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.2 11.6 7 4 11.8Z"/></svg>
+      </button>
+      <div class="hud-meta">
+        <span class="chapter-name" id="chapterLabel">金羊报时</span>
+        <button class="progress-track" id="progressTrack" type="button" aria-label="画卷播放进度" title="点击跳转进度">
+          <span class="progress-fill" id="progressFill"></span>
+        </button>
+      </div>
+      <button class="hud-btn" id="btnList" type="button" aria-label="打开章节目录" title="章节目录" aria-controls="chapterDrawer" aria-expanded="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3.8" cy="5" r=".8" fill="currentColor" stroke="none"/><circle cx="3.8" cy="10" r=".8" fill="currentColor" stroke="none"/><circle cx="3.8" cy="15" r=".8" fill="currentColor" stroke="none"/><path d="M7 5h9M7 10h9M7 15h9"/></svg>
+      </button>
+      <button class="hud-btn" id="btnReplay" type="button" aria-label="从头重播" title="从头重播">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.7 8.1A6.2 6.2 0 1 0 16 12"/><path d="M15.7 3.7v4.5h-4.5"/></svg>
+      </button>
+    </div>
+
+    <!-- 结尾点击提示 -->
+    <div class="tap-hint" id="tapHint" role="note" aria-live="polite">点击烟花&nbsp;&nbsp;绽放精彩</div>
+
+    <!-- 羊年限定｜开运福签 -->
+    <button class="fortune-button" id="btnFortune" type="button" aria-label="抽一支羊年福签" aria-haspopup="dialog" aria-controls="fortuneModal" aria-expanded="false" title="羊年福签">
+      <span class="fortune-button-label">羊年福签</span>
+      <span class="fortune-button-seal">签</span>
+    </button>
+    <button class="wish-button" id="btnWish" type="button" aria-label="写一句专属心愿烟花" aria-haspopup="dialog" aria-controls="wishModal" aria-expanded="false" title="写心愿">
+      <span class="wish-button-seal">愿</span>
+      <span class="wish-button-label">写心愿</span>
+    </button>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="fortune-backdrop" id="fortuneBackdrop" aria-hidden="true"></div>
+    <section class="fortune-modal" id="fortuneModal" role="dialog" aria-modal="true" aria-labelledby="fortuneHeading" aria-hidden="true" inert>
+      <button class="fortune-close" id="btnFortuneClose" type="button" aria-label="关闭福签">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+      <header class="fortune-head">
+        <div class="fortune-kicker">丁未羊年 <i>·</i> 开运福签</div>
+        <h2 id="fortuneHeading">摇一支上上签</h2>
+        <p>把新年的第一份好彩头，轻轻握在手里。</p>
+      </header>
+      <div class="fortune-content">
+        <div class="fortune-tube-stage">
+          <button class="fortune-tube" id="fortuneTube" type="button" aria-label="摇一摇福签筒">
+            <span class="fortune-glow" aria-hidden="true"></span>
+            <span class="fortune-stick s1"><i>福</i></span>
+            <span class="fortune-stick s2"><i>运</i></span>
+            <span class="fortune-stick s3"><i>喜</i></span>
+            <span class="fortune-stick s4"><i>安</i></span>
+            <span class="fortune-stick s5"><i>财</i></span>
+            <span class="fortune-stick s6"><i>缘</i></span>
+            <span class="fortune-stick s7"><i>愿</i></span>
+            <span class="fortune-stick s8"><i>顺</i></span>
+            <span class="fortune-tube-body"><span class="fortune-tube-seal">羊</span></span>
+            <span class="fortune-tube-rim"></span>
+            <span class="fortune-tassel" aria-hidden="true"></span>
+          </button>
+          <div class="fortune-tube-caption">轻摇签筒 <i>·</i> 心诚则灵</div>
+        </div>
+        <div class="fortune-result">
+          <div class="fortune-empty" id="fortuneEmpty">
+            <div class="fortune-empty-seal" aria-hidden="true">羊</div>
+            <p>摇一支属于你的<br><span>2027 羊年上上签</span></p>
+            <button class="fortune-shake" id="btnShakeFortune" type="button">摇 一 摇</button>
+          </div>
+          <div class="fortune-reveal" id="fortuneReveal" hidden>
+            <div class="fortune-meta"><span class="fortune-rank" id="fortuneRank">上上签</span><span class="fortune-no" id="fortuneNo">丁未 · 第 01 签</span></div>
+            <div class="fortune-idiom" id="fortuneIdiom">三羊开泰</div>
+            <p class="fortune-verse" id="fortuneVerse"></p>
+            <div class="fortune-actions">
+              <button class="fortune-send" id="btnFortuneSend" type="button"><span>把福签放上夜空</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
+              <button class="fortune-again" id="btnFortuneAgain" type="button">再摇一签</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="fortune-foot">
+        <span>已收福签 <b id="fortuneCount">0</b> / 8</span>
+        <span>丙午辞旧 <i>·</i> 丁未迎新</span>
+      </footer>
+    </section>
+
+    <div class="wish-backdrop" id="wishBackdrop" aria-hidden="true"></div>
+    <section class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishHeading" aria-hidden="true" inert>
+      <button class="wish-close" id="btnWishClose" type="button" aria-label="关闭心愿烟花">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+      <header class="wish-head">
+        <div class="wish-kicker">2027 <i>·</i> 专属心愿烟花</div>
+        <h2 id="wishHeading">把心愿写进夜空</h2>
+        <p>写下一句祝福，它会化作金屑烟花，在 2027 的夜空亮起。</p>
+      </header>
+      <div class="wish-form">
+        <div class="wish-row">
+          <label class="wish-field wish-field-to">
+            <span class="wish-label">写给谁 <em>选填</em></span>
+            <input id="wishTo" type="text" maxlength="8" placeholder="比如：小羊 / 我们" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="wish-field wish-field-text">
+            <span class="wish-label">心愿 / 祝福 <em id="wishCount">0 / 8</em></span>
+            <input id="wishText" type="text" maxlength="8" placeholder="比如：三羊开泰" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="wish-color-row">
+          <span class="wish-label">烟花颜色</span>
+          <div class="wish-colors" role="group" aria-label="烟花颜色">
+            <button class="wish-color is-selected" type="button" data-wish-color="gold" aria-pressed="true"><i></i>流金</button>
+            <button class="wish-color" type="button" data-wish-color="pink" aria-pressed="false"><i></i>胭脂粉</button>
+            <button class="wish-color" type="button" data-wish-color="blue" aria-pressed="false"><i></i>星夜蓝</button>
+            <button class="wish-color" type="button" data-wish-color="white" aria-pressed="false"><i></i>初雪白</button>
+          </div>
+        </div>
+        <div class="wish-preview" id="wishPreview">
+          <span class="wish-preview-to" id="wishPreviewTo">2027 · 专属心愿烟花</span>
+          <b class="wish-preview-text" id="wishPreviewText" data-color="gold">三羊开泰</b>
+          <span class="wish-preview-sub">YOUR WISH, WRITTEN IN THE SKY</span>
+        </div>
+        <div class="wish-actions">
+          <button class="wish-launch" id="btnWishLaunch" type="button">放上夜空<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
+          <button class="wish-link" id="btnWishLink" type="button">复制专属链接</button>
+        </div>
+        <p class="wish-error" id="wishError" role="alert"></p>
+        <div class="wish-link-box" id="wishLinkBox" hidden>
+          <span>专属链接</span>
+          <input id="wishLinkInput" type="text" readonly aria-label="专属祝福链接">
+        </div>
+      </div>
+      <footer class="wish-foot">
+        <span>你的心愿只保存在这台设备</span>
+        <span>打开链接的人，也会看到同一句烟花</span>
+      </footer>
+    </section>
+
+    <!-- 章节目录 -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+    <aside class="chapter-drawer" id="chapterDrawer" aria-label="章节目录" aria-hidden="true" inert>
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-kicker">2027 · NEW YEAR</div>
+          <div class="drawer-title" id="drawerTitle">跨年画卷 · 章节</div>
+        </div>
+        <button class="drawer-close" id="btnCloseDrawer" type="button" aria-label="关闭章节目录">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </button>
+      </div>
+      <div class="chapter-list" id="chapterList">
+        <button class="chapter-item" type="button" data-chapter="0">
+          <span class="chapter-no">01</span>
+          <span class="chapter-body"><span class="chapter-title"><span>金羊报时</span><span class="chapter-time">00 · 04</span></span><span class="chapter-desc">金羊踏过时光指针，从 2026 奔向 2027</span></span>
+        </button>
+        <button class="chapter-item" type="button" data-chapter="1">
+          <span class="chapter-no">02</span>
+          <span class="chapter-body"><span class="chapter-title"><span>新岁祝愿</span><span class="chapter-time">04 · 09</span></span><span class="chapter-desc">金箔手书写下新岁心愿，好运常伴</span></span>
+        </button>
+        <button class="chapter-item" type="button" data-chapter="2">
+          <span class="chapter-no">03</span>
+          <span class="chapter-body"><span class="chapter-title"><span>新春快乐</span><span class="chapter-time">09 · 10</span></span><span class="chapter-desc">愿此刻、未来，都幸福</span></span>
+        </button>
+        <button class="chapter-item" type="button" data-chapter="3">
+          <span class="chapter-no">04</span>
+          <span class="chapter-body"><span class="chapter-title"><span>烟火漫游</span><span class="chapter-time">10 · ∞</span></span><span class="chapter-desc">轻点夜空，为新年放一朵烟花</span></span>
+        </button>
+      </div>
+      <div class="drawer-foot"><span>G 福签 · W 写心愿</span><span>空格 暂停 · R 重播 · F 全屏</span></div>
+    </aside>
+  </main>
+
+  <!-- 胶片细颗粒 -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- 手机竖屏提示（仅在窄竖屏出现） -->
+  <div class="rotate-notice" id="rotateNotice" hidden>
+    <div class="rotate-card">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="19" y="8" width="26" height="46" rx="5"/><path d="M27 14h10"/><path d="M48 34a17 17 0 0 1-7 14M16 31a17 17 0 0 1 7-13"/><path d="M11 18l5 0 0 5M53 46l-5 0 0-5"/></svg>
+      <div class="rotate-title">请横屏观看</div>
+      <p>这是一幅 16:9 的跨年长卷，横屏才能完整展开。</p>
+      <button type="button" id="btnPortraitContinue">仍然竖屏观看</button>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">这幅跨年画卷需要启用 JavaScript 才能展开。</div>
+  </noscript>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

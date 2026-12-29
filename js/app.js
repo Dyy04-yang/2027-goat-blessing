@@ -54,6 +54,13 @@
     white: { colors: ['rgb(255,255,255)', 'rgb(255,239,227)', 'rgb(221,231,255)'], glow: '230,236,255' }
   };
 
+  const THEMES = [
+    { id: 'crimson', name: '酒红鎏金' },
+    { id: 'aurora', name: '极光冰蓝' },
+    { id: 'jade', name: '青玉瑶光' },
+    { id: 'rose', name: '绯霞落照' }
+  ];
+
   /* ------------------------------------------------------------------ */
   /* 基础工具                                                           */
   /* ------------------------------------------------------------------ */
@@ -149,6 +156,7 @@
     fxCanvas: $('#fxCanvas'),
     fireworksCanvas: $('#fireworksCanvas'),
     skyNavy: $('#skyNavy'),
+    atmosphereCanvas: $('#atmosphereCanvas'),
     flash: $('#sceneFlash'),
     startButton: $('#startButton'),
     btnStar: $('#btnStar'),
@@ -203,6 +211,13 @@
     wishLinkBox: $('#wishLinkBox'),
     wishLinkInput: $('#wishLinkInput'),
     btnMe: $('#btnMe'),
+    btnTheme: $('#btnTheme'),
+    themeButtonLabel: $('#themeButtonLabel'),
+    themeBackdrop: $('#themeBackdrop'),
+    themeModal: $('#themeModal'),
+    btnThemeClose: $('#btnThemeClose'),
+    themeAutoCycle: $('#themeAutoCycle'),
+    themeChoiceBtns: $$('.theme-choice'),
     startButtonLabel: $('#startButtonLabel'),
     welcomeBackdrop: $('#welcomeBackdrop'),
     welcomeModal: $('#welcomeModal'),
@@ -282,7 +297,11 @@
     profileOpen: false,
     profileWasPlaying: false,
     clearConfirm: false,
-    clearConfirmTimer: null
+    clearConfirmTimer: null,
+    theme: 'crimson',
+    autoTheme: false,
+    themeOpen: false,
+    themeWasPlaying: false
   };
 
   let heroAnchor = null;
@@ -291,6 +310,8 @@
   let wishReturnFocus = null;
   let welcomeReturnFocus = null;
   let profileReturnFocus = null;
+  let themeReturnFocus = null;
+  let themeCycleTimer = null;
   const FORTUNE_STORE_KEY = 'ny2027.goat.fortunes.v1';
   const WISH_STORE_KEY = 'ny2027.goat.wish.v1';
   const PROFILE_STORE_KEY = 'ny2027.goat.profile.v1';
@@ -1172,6 +1193,227 @@
   })();
 
   /* ------------------------------------------------------------------ */
+  /* 四时画境：整页背景氛围（极光 / 月夜竹影 / 落日花瓣 / 金尘）          */
+  /* ------------------------------------------------------------------ */
+
+  const Atmosphere = (() => {
+    const canvas = el.atmosphereCanvas;
+    const ctx = canvas.getContext('2d');
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let dust = [];
+    let stars = [];
+    let petals = [];
+    let leaves = [];
+
+    function seed() {
+      const r = rng(20270117);
+      stars = Array.from({ length: 72 }, () => ({
+        x: r(), y: r() * 0.86, r: 0.5 + r() * 1.15, phase: r() * TAU, speed: 0.6 + r() * 2.1, warm: r() < 0.3
+      }));
+      dust = Array.from({ length: 54 }, () => ({
+        x: r(), y: r(), size: 0.65 + r() * 1.8, speed: 0.007 + r() * 0.025, phase: r() * TAU, drift: r() * TAU
+      }));
+      petals = Array.from({ length: 28 }, () => ({
+        x: r(), y: r(), size: 0.75 + r() * 1.55, phase: r() * TAU, speed: 0.016 + r() * 0.034, rot: r() * TAU, drift: r() * TAU
+      }));
+      leaves = Array.from({ length: 22 }, () => ({
+        x: r(), y: r(), size: 0.8 + r() * 1.6, phase: r() * TAU, speed: 0.014 + r() * 0.032, rot: r() * TAU, drift: r() * TAU
+      }));
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(W * dpr));
+      canvas.height = Math.max(1, Math.round(H * dpr));
+      seed();
+    }
+
+    function drawStars(T, alpha) {
+      for (const s of stars) {
+        const tw = 0.5 + 0.5 * Math.sin(T * s.speed + s.phase);
+        const a = alpha * (0.2 + 0.55 * tw);
+        if (a < 0.02) continue;
+        ctx.fillStyle = s.warm ? 'rgba(255,239,214,' + a.toFixed(3) + ')' : 'rgba(195,230,255,' + a.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r * 0.8, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    function drawCrimson(T) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const d of dust) {
+        const y = (((d.y - T * d.speed) % 1) + 1) % 1;
+        const x = ((d.x + Math.sin(T * 0.13 + d.drift) * 0.018) % 1 + 1) % 1;
+        const a = 0.035 + 0.085 * (0.5 + 0.5 * Math.sin(T * 0.7 + d.phase));
+        ctx.fillStyle = 'rgba(255,205,136,' + a.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(x * W, y * H, d.size, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    function drawAurora(T) {
+      ctx.globalCompositeOperation = 'lighter';
+      drawStars(T, 0.72);
+      ctx.globalCompositeOperation = 'screen';
+      const defs = [
+        { base: 0.19, amp: 0.065, thick: 0.115, speed: 0.21, phase: 0.2, c1: '54,238,186', c2: '89,204,255', c3: '141,111,255' },
+        { base: 0.31, amp: 0.052, thick: 0.09, speed: 0.17, phase: 2.1, c1: '63,220,242', c2: '102,166,255', c3: '167,122,255' },
+        { base: 0.105, amp: 0.04, thick: 0.08, speed: 0.25, phase: 4.3, c1: '69,248,187', c2: '80,226,255', c3: '122,139,255' }
+      ];
+      for (const d of defs) {
+        const topAt = (x) => H * (
+          d.base +
+          Math.sin((x / W) * 4.1 + T * d.speed + d.phase) * d.amp +
+          Math.sin((x / W) * 9.3 - T * 0.14 + d.phase * 2) * d.amp * 0.32
+        );
+        const bottomAt = (x) => topAt(x) + H * d.thick * (0.82 + 0.18 * Math.sin((x / W) * 3.4 + T * 0.16 + d.phase));
+        const grad = ctx.createLinearGradient(0, H * (d.base - d.amp * 1.4), 0, H * (d.base + d.thick + d.amp));
+        grad.addColorStop(0, 'rgba(' + d.c1 + ',0)');
+        grad.addColorStop(0.25, 'rgba(' + d.c1 + ',0.17)');
+        grad.addColorStop(0.52, 'rgba(' + d.c2 + ',0.14)');
+        grad.addColorStop(0.82, 'rgba(' + d.c3 + ',0.075)');
+        grad.addColorStop(1, 'rgba(' + d.c3 + ',0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        for (let x = -40; x <= W + 40; x += 34) {
+          const y = topAt(x);
+          if (x === -40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let x = W + 40; x >= -40; x -= 34) ctx.lineTo(x, bottomAt(x));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'lighter';
+    }
+
+    function drawJade(T) {
+      const mx = W * 0.79;
+      const my = H * 0.22;
+      const mr = Math.min(W, H) * 0.105;
+      let g = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 3.3);
+      g.addColorStop(0, 'rgba(200,242,205,0.23)');
+      g.addColorStop(0.36, 'rgba(138,218,177,0.08)');
+      g.addColorStop(1, 'rgba(138,218,177,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr * 3.3, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(223,245,206,0.66)';
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(100,156,126,0.13)';
+      ctx.beginPath();
+      ctx.arc(mx - mr * 0.26, my + mr * 0.16, mr * 0.22, 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(mx + mr * 0.3, my - mr * 0.28, mr * 0.16, 0, TAU);
+      ctx.fill();
+      drawStars(T, 0.52);
+
+      // 青雾
+      ctx.globalCompositeOperation = 'screen';
+      const mists = [[0.18, 0.79, 0.35, 0.09, 0.14], [0.7, 0.87, 0.42, 0.1, 0.11], [0.5, 0.62, 0.27, 0.07, 0.08]];
+      for (const [cx, cy, rx, ry, alpha] of mists) {
+        const x = (cx + Math.sin(T * 0.035 + cx * 10) * 0.035) * W;
+        ctx.save();
+        ctx.translate(x, cy * H);
+        ctx.scale(1, ry / rx);
+        const mg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * W);
+        mg.addColorStop(0, 'rgba(170,227,188,' + alpha + ')');
+        mg.addColorStop(0.55, 'rgba(133,208,167,' + (alpha * 0.45) + ')');
+        mg.addColorStop(1, 'rgba(104,190,153,0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx * W, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 竹叶
+      ctx.globalCompositeOperation = 'source-over';
+      for (const l of leaves) {
+        const y = (((l.y + T * l.speed) % 1.16) - 0.08) * H;
+        const x = (((l.x + Math.sin(T * 0.13 + l.drift) * 0.035) % 1) + 1) % 1 * W;
+        const rot = l.rot + Math.sin(T * 0.37 + l.phase) * 0.8 + T * 0.055;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = 'rgba(161,227,155,' + (0.12 + 0.1 * Math.sin(T * 0.5 + l.phase)).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 8.2 * l.size, 2.15 * l.size, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawRose(T) {
+      const sx = W * 0.71;
+      const sy = H * 0.83;
+      const sr = Math.min(W, H) * 0.36;
+      ctx.globalCompositeOperation = 'screen';
+      let g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      g.addColorStop(0, 'rgba(255,181,108,0.3)');
+      g.addColorStop(0.25, 'rgba(255,138,102,0.18)');
+      g.addColorStop(0.55, 'rgba(231,83,111,0.08)');
+      g.addColorStop(1, 'rgba(111,27,72,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, TAU);
+      ctx.fill();
+      // 落日
+      g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 0.34);
+      g.addColorStop(0, 'rgba(255,237,182,0.44)');
+      g.addColorStop(0.5, 'rgba(255,188,123,0.25)');
+      g.addColorStop(1, 'rgba(255,134,107,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr * 0.34, 0, TAU);
+      ctx.fill();
+      drawStars(T, 0.42);
+      // 花瓣
+      ctx.globalCompositeOperation = 'source-over';
+      for (const p of petals) {
+        const y = (((p.y + T * p.speed) % 1.16) - 0.08) * H;
+        const x = (((p.x - T * p.speed * 0.23 + Math.sin(T * 0.17 + p.drift) * 0.03) % 1) + 1) % 1 * W;
+        const rot = p.rot + Math.sin(T * 0.43 + p.phase) * 0.9 + T * 0.09;
+        const alpha = 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(T * 0.62 + p.phase));
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = p.phase > 3.14 ? 'rgba(255,200,152,' + alpha.toFixed(3) + ')' : 'rgba(255,142,173,' + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 6.8 * p.size, 2.9 * p.size, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function draw(T) {
+      if (!ctx || !W) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      if (state.theme === 'aurora') drawAurora(T);
+      else if (state.theme === 'jade') drawJade(T);
+      else if (state.theme === 'rose') drawRose(T);
+      else drawCrimson(T);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+
+    return { resize, draw };
+  })();
+
+  /* ------------------------------------------------------------------ */
   /* 小羊轨迹                                                           */
   /* ------------------------------------------------------------------ */
 
@@ -1586,6 +1828,7 @@
   function startAt(t, shouldPlay) {
     if (state.welcomeOpen) closeWelcome(false);
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     const target = clamp(t == null ? 0 : t, 0, DURATION);
@@ -1639,6 +1882,7 @@
   function seekTo(t, keepPlaying) {
     if (state.welcomeOpen) closeWelcome(false);
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (!state.started) {
@@ -1664,6 +1908,7 @@
   function replay() {
     if (state.welcomeOpen) closeWelcome(false);
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (!state.started) {
@@ -1736,6 +1981,7 @@
     if (state.drawerOpen) return;
     if (state.welcomeOpen) closeWelcome(false);
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     drawerReturnFocus = opener || document.activeElement;
@@ -1845,6 +2091,7 @@
     if (state.fortuneOpen || !state.started) return;
     if (state.welcomeOpen) closeWelcome(false);
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (state.drawerOpen) closeDrawer();
     if (document.activeElement && document.activeElement.blur) {
@@ -2101,6 +2348,7 @@
     if (state.wishOpen || !state.started) return;
     if (state.welcomeOpen) closeWelcome(false);
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     if (state.drawerOpen) closeDrawer();
     if (state.fortuneOpen) closeFortuneModal(false);
     wishReturnFocus = el.btnWish;
@@ -2347,6 +2595,8 @@
       if (Number.isFinite(data.wishLaunches)) {
         state.wishLaunches = Math.max(0, Math.min(999, Math.floor(data.wishLaunches)));
       }
+      if (THEMES.some((t) => t.id === data.theme)) state.theme = data.theme;
+      if (typeof data.autoTheme === 'boolean') state.autoTheme = data.autoTheme;
     } catch (err) {
       /* file:// / 隐私模式不影响 */
     }
@@ -2361,7 +2611,9 @@
         effects: state.effects,
         autoText: state.autoText,
         petCount: state.petCount,
-        wishLaunches: state.wishLaunches
+        wishLaunches: state.wishLaunches,
+        theme: state.theme,
+        autoTheme: state.autoTheme
       }));
     } catch (err) {
       /* ignore */
@@ -2381,6 +2633,8 @@
     body.dataset.effects = state.effects;
     body.dataset.autoText = state.autoText ? 'true' : 'false';
     body.dataset.onboarded = state.onboardingDone ? 'true' : 'false';
+    body.dataset.theme = state.theme;
+    updateThemeUI();
     if (el.startButtonLabel) {
       el.startButtonLabel.textContent = state.userName
         ? '开始' + state.userName + '的跨年'
@@ -2458,7 +2712,7 @@
   function trapModalTab(ev, container) {
     if (ev.key !== 'Tab') return;
     const focusables = $$('button:not([disabled]), input:not([disabled]), [href]', container).filter(
-      (node) => node.offsetParent !== null && node.type !== 'hidden'
+      (node) => node.getClientRects().length > 0 && node.type !== 'hidden'
     );
     if (!focusables.length) return;
     const first = focusables[0];
@@ -2475,6 +2729,7 @@
   function openWelcome() {
     if (state.welcomeOpen || state.started) return;
     if (state.profileOpen) closeProfileModal(false);
+    if (state.themeOpen) closeThemeModal(false);
     welcomeReturnFocus = document.activeElement;
     state.welcomeOpen = true;
     body.classList.add('welcome-open');
@@ -2550,6 +2805,7 @@
   function openProfileModal() {
     if (state.profileOpen) return;
     if (state.drawerOpen) closeDrawer();
+    if (state.themeOpen) closeThemeModal(false);
     if (state.fortuneOpen) closeFortuneModal(false);
     if (state.wishOpen) closeWishModal(false);
     if (state.welcomeOpen) closeWelcome(false);
@@ -2657,6 +2913,9 @@
     state.wishLaunches = 0;
     state.sharedWishActive = false;
     state.wishCredits = [];
+    state.theme = 'crimson';
+    state.autoTheme = false;
+    stopThemeCycle();
     Fireworks.clearUser();
     resetClearConfirm();
     renderFortuneResult();
@@ -2675,6 +2934,141 @@
     closeProfileModal(false);
     showToast('本机档案已清空');
     setTimeout(() => window.location.reload(), 520);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 四时画境：整页风格切换                                             */
+  /* ------------------------------------------------------------------ */
+
+  function updateThemeUI() {
+    const theme = THEMES.find((t) => t.id === state.theme) || THEMES[0];
+    if (el.themeButtonLabel) el.themeButtonLabel.textContent = theme.name;
+    el.themeChoiceBtns.forEach((btn) => {
+      const on = btn.dataset.themeChoice === state.theme;
+      btn.classList.toggle('is-selected', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (el.themeAutoCycle) el.themeAutoCycle.checked = state.autoTheme === true;
+  }
+
+  function changeTheme(id, options) {
+    options = options || {};
+    if (!THEMES.some((t) => t.id === id)) return;
+    const theme = THEMES.find((t) => t.id === id);
+    if (state.theme === id) {
+      updateThemeUI();
+      if (options.toast) showToast('已在「' + theme.name + '」画境');
+      return;
+    }
+    const apply = () => {
+      state.theme = id;
+      body.dataset.theme = id;
+      saveProfile();
+      updateThemeUI();
+      state.dirty = true;
+    };
+    if (options.animate !== false && typeof document.startViewTransition === 'function') {
+      try {
+        document.startViewTransition(apply);
+      } catch (err) {
+        apply();
+      }
+    } else {
+      apply();
+    }
+    if (options.toast) showToast('已换景 · ' + theme.name);
+  }
+
+  function cycleTheme(step) {
+    const index = THEMES.findIndex((t) => t.id === state.theme);
+    const next = THEMES[(index + (step || 1) + THEMES.length) % THEMES.length];
+    changeTheme(next.id, { toast: true });
+  }
+
+  function stopThemeCycle() {
+    if (themeCycleTimer) {
+      clearInterval(themeCycleTimer);
+      themeCycleTimer = null;
+    }
+  }
+
+  function startThemeCycle() {
+    stopThemeCycle();
+    if (!state.autoTheme) return;
+    themeCycleTimer = setInterval(() => {
+      if (!state.autoTheme || document.hidden) return;
+      if (state.welcomeOpen || state.profileOpen || state.fortuneOpen || state.wishOpen || state.themeOpen || state.drawerOpen) return;
+      cycleTheme(1);
+    }, 10000);
+  }
+
+  function setAutoTheme(enabled) {
+    state.autoTheme = !!enabled;
+    if (el.themeAutoCycle) el.themeAutoCycle.checked = state.autoTheme;
+    saveProfile();
+    if (state.autoTheme) startThemeCycle();
+    else stopThemeCycle();
+  }
+
+  function openThemeModal() {
+    if (state.themeOpen) return;
+    if (state.drawerOpen) closeDrawer();
+    if (state.welcomeOpen) closeWelcome(false);
+    if (state.profileOpen) closeProfileModal(false);
+    if (state.fortuneOpen) closeFortuneModal(false);
+    if (state.wishOpen) closeWishModal(false);
+    themeReturnFocus = el.btnTheme;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    state.themeWasPlaying = state.playing;
+    freezeForFortune();
+    state.themeOpen = true;
+    body.classList.add('theme-open');
+    el.themeModal.inert = false;
+    el.themeModal.setAttribute('aria-hidden', 'false');
+    el.btnTheme.setAttribute('aria-expanded', 'true');
+    updateThemeUI();
+    setTimeout(() => {
+      if (!state.themeOpen) return;
+      const active = el.themeChoiceBtns.find((btn) => btn.classList.contains('is-selected')) || el.btnThemeClose;
+      active.focus({ preventScroll: true });
+    }, 80);
+    state.dirty = true;
+  }
+
+  function closeThemeModal(resumeOverride) {
+    if (!state.themeOpen) return;
+    const shouldResume = resumeOverride === true || (resumeOverride !== false && state.themeWasPlaying);
+    state.themeOpen = false;
+    body.classList.remove('theme-open');
+    el.themeModal.inert = true;
+    el.themeModal.setAttribute('aria-hidden', 'true');
+    el.btnTheme.setAttribute('aria-expanded', 'false');
+    const wasPlaying = state.themeWasPlaying;
+    state.themeWasPlaying = false;
+    if (shouldResume) {
+      resumePlayback();
+    } else if (wasPlaying) {
+      SoundScape.pause();
+    }
+    if (themeReturnFocus && typeof themeReturnFocus.focus === 'function') {
+      try {
+        themeReturnFocus.focus({ preventScroll: true });
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    themeReturnFocus = null;
+    state.dirty = true;
+  }
+
+  function handleThemeModalKeydown(ev) {
+    if (!state.themeOpen) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      closeThemeModal();
+      return;
+    }
+    trapModalTab(ev, el.themeModal);
   }
 
   function buildIdentityCardDataURL() {
@@ -2973,6 +3367,7 @@
     const scale = Math.min(vw / DESIGN_W, vh / DESIGN_H);
     docEl.style.setProperty('--stage-scale', Math.max(0.2, scale).toFixed(5));
     Fireworks.resize();
+    Atmosphere.resize();
     updatePortraitNotice();
     state.dirty = true;
   }
@@ -3016,6 +3411,7 @@
     });
 
     el.btnMe.addEventListener('click', openProfileModal);
+    el.btnTheme.addEventListener('click', openThemeModal);
     el.btnPlay.addEventListener('click', togglePlayback);
     el.btnReplay.addEventListener('click', replay);
     el.btnStar.addEventListener('click', replay);
@@ -3131,6 +3527,30 @@
     el.btnProfileDownload.addEventListener('click', downloadIdentityCard);
     el.btnProfileClear.addEventListener('click', handleProfileClear);
 
+    el.btnThemeClose.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      closeThemeModal();
+    });
+    el.themeBackdrop.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      closeThemeModal();
+    });
+    el.themeChoiceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.themeChoice;
+        const same = id === state.theme;
+        changeTheme(id, { toast: true });
+        closeThemeModal();
+        if (same) {
+          // 已是当前画境时，保留提示即可
+        }
+      });
+    });
+    el.themeAutoCycle.addEventListener('change', () => {
+      setAutoTheme(el.themeAutoCycle.checked);
+      showToast(el.themeAutoCycle.checked ? '每 10 秒自动换景已开启' : '已关闭自动换景');
+    });
+
     el.heroLamb.addEventListener('click', (ev) => {
       ev.stopPropagation();
       petLamb();
@@ -3173,6 +3593,10 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.defaultPrevented) return;
+      if (state.themeOpen) {
+        handleThemeModalKeydown(ev);
+        return;
+      }
       if (state.welcomeOpen) {
         handleWelcomeModalKeydown(ev);
         return;
@@ -3236,6 +3660,11 @@
         openProfileModal();
         return;
       }
+      if (ev.key === 't' || ev.key === 'T') {
+        ev.preventDefault();
+        cycleTheme(1);
+        return;
+      }
       if (state.started && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) {
         if (tag === 'BUTTON' && state.drawerOpen) return;
         ev.preventDefault();
@@ -3252,6 +3681,7 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    Atmosphere.draw(now / 1000);
     const rawDt = (now - state.lastNow) / 1000;
     const dt = clamp(rawDt, 0, 0.05);
     state.lastNow = now;
@@ -3286,6 +3716,7 @@
     bindEvents();
     syncStateAttrs();
     layout();
+    if (state.autoTheme) startThemeCycle();
     state.lastNow = performance.now();
     renderAll();
     state.dirty = false;
@@ -3406,6 +3837,29 @@
       openWelcome();
     },
     petLamb,
+    openTheme() {
+      openThemeModal();
+    },
+    closeTheme(resume) {
+      closeThemeModal(resume);
+    },
+    setTheme(id) {
+      changeTheme(id, { animate: false, toast: false });
+    },
+    cycleTheme() {
+      cycleTheme(1);
+    },
+    setAutoTheme(enabled) {
+      setAutoTheme(enabled);
+      if (!enabled) stopThemeCycle();
+    },
+    get myTheme() {
+      return {
+        id: state.theme,
+        name: (THEMES.find((t) => t.id === state.theme) || THEMES[0]).name,
+        autoCycle: state.autoTheme
+      };
+    },
     toggleMute,
     toggleFullscreen,
     spawnFirework(nx, ny) {
